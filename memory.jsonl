@@ -1,0 +1,20 @@
+{"model": "qwen3.5:4b", "id": "f-001", "title": "Интерстеллар", "model_year": 2014, "catalog_year": 2014, "model_minutes": 169, "catalog_minutes": 169}
+{"model": "qwen3.5:4b", "id": "f-006", "title": "Вечное сияние чистого разума", "model_year": 2004, "catalog_year": 2004, "model_minutes": 110, "catalog_minutes": 108}
+{"model": "qwen3.5:4b", "id": "f-011", "title": "Мой сосед Тоторо", "model_year": 1988, "catalog_year": 1988, "model_minutes": 94, "catalog_minutes": 86}
+{"model": "qwen3.5:4b", "id": "f-016", "title": "История игрушек", "model_year": 1995, "catalog_year": 1995, "model_minutes": 81, "catalog_minutes": 81}
+{"model": "qwen3.5:4b", "id": "f-021", "title": "Один дома", "model_year": 1990, "catalog_year": 1990, "model_minutes": 102, "catalog_minutes": 103}
+{"model": "qwen3.5:4b", "id": "f-026", "title": "Побег из Шоушенка", "model_year": 1994, "catalog_year": 1994, "model_minutes": 142, "catalog_minutes": 142}
+{"model": "qwen3.5:4b", "id": "f-031", "title": "Список Шиндлера", "model_year": 1993, "catalog_year": 1993, "model_minutes": 195, "catalog_minutes": 196}
+{"model": "qwen3.5:4b", "id": "f-036", "title": "Криминальное чтиво", "model_year": 1994, "catalog_year": 1994, "model_minutes": 127, "catalog_minutes": 154}
+{"model": "qwen3.5:4b", "id": "f-041", "title": "Ирония судьбы, или С лёгким паром!", "model_year": 1986, "catalog_year": 1976, "model_minutes": 79, "catalog_minutes": 192}
+{"model": "qwen3.5:4b", "id": "kz-05", "title": "Томирис", "model_year": 2019, "catalog_year": 2019, "model_minutes": 725, "catalog_minutes": 156}
+{"model": "gpt-6-luna", "id": "f-001", "title": "Интерстеллар", "model_year": 2014, "catalog_year": 2014, "model_minutes": 169, "catalog_minutes": 169}
+{"model": "gpt-6-luna", "id": "f-006", "title": "Вечное сияние чистого разума", "model_year": 2004, "catalog_year": 2004, "model_minutes": 108, "catalog_minutes": 108}
+{"model": "gpt-6-luna", "id": "f-011", "title": "Мой сосед Тоторо", "model_year": 1988, "catalog_year": 1988, "model_minutes": 86, "catalog_minutes": 86}
+{"model": "gpt-6-luna", "id": "f-016", "title": "История игрушек", "model_year": 1995, "catalog_year": 1995, "model_minutes": 81, "catalog_minutes": 81}
+{"model": "gpt-6-luna", "id": "f-021", "title": "Один дома", "model_year": 1990, "catalog_year": 1990, "model_minutes": 103, "catalog_minutes": 103}
+{"model": "gpt-6-luna", "id": "f-026", "title": "Побег из Шоушенка", "model_year": 1994, "catalog_year": 1994, "model_minutes": 142, "catalog_minutes": 142}
+{"model": "gpt-6-luna", "id": "f-031", "title": "Список Шиндлера", "model_year": 1993, "catalog_year": 1993, "model_minutes": 195, "catalog_minutes": 196}
+{"model": "gpt-6-luna", "id": "f-036", "title": "Криминальное чтиво", "model_year": 1994, "catalog_year": 1994, "model_minutes": 154, "catalog_minutes": 154}
+{"model": "gpt-6-luna", "id": "f-041", "title": "Ирония судьбы, или С лёгким паром!", "model_year": 1975, "catalog_year": 1976, "model_minutes": 184, "catalog_minutes": 192}
+{"model": "gpt-6-luna", "id": "kz-05", "title": "Томирис", "model_year": 2019, "catalog_year": 2019, "model_minutes": 156, "catalog_minutes": 156}
