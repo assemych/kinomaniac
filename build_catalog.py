@@ -3,6 +3,7 @@ import httpx
 from dotenv import load_dotenv
 from openai import OpenAI
 import json
+import re
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -223,6 +224,37 @@ def fetch_omdb(imdb_id):
     return data
 
 
+WIKIDATA = "https://query.wikidata.org/sparql"
+
+
+def fetch_wikidata_years(imdb_ids):
+    values = " ".join(f'"{imdb_id}"' for imdb_id in imdb_ids)
+    query = f"""
+SELECT ?imdb (MIN(YEAR(?date)) AS ?year) WHERE {{
+  VALUES ?imdb {{ {values} }}
+  ?film wdt:P345 ?imdb ;
+        wdt:P577 ?date .
+}}
+GROUP BY ?imdb
+"""
+    response = httpx.get(
+        WIKIDATA,
+        params={"query": query},
+        headers={
+            "Accept": "application/sparql-results+json",
+            "User-Agent": "kino-catalog/0.1 (course project)",
+        },
+        timeout=60,
+    )
+    response.raise_for_status()
+    years = {}
+    for row in response.json()["results"]["bindings"]:
+        years[row["imdb"]["value"]] = int(row["year"]["value"])
+    missing = [imdb_id for imdb_id in imdb_ids if imdb_id not in years]
+    if missing:
+        raise ValueError(f"Wikidata: нет года для {missing}")
+    return years
+
 def parse_minutes(runtime):
     return int(runtime.split()[0])
 
@@ -230,6 +262,19 @@ def parse_minutes(runtime):
 def translate_list(text, table):
     return [table[word] for word in text.split(", ")]
 
+
+# Латинские буквы, которые выглядят как русские
+LOOKALIKES = str.maketrans("aceopxyABCEHKMOPTX", "асеорхуАВСЕНКМОРТХ")
+
+
+def fix_letters(text):
+    # Чинит слова, где кириллица смешана с похожими латинскими буквами: «Ондaс» → «Ондас»
+    def fix(match):
+        word = match.group()
+        if re.search("[А-Яа-яЁё]", word):
+            return word.translate(LOOKALIKES)
+        return word
+    return re.sub(r"\w+", fix, text)
 
 def describe(client, model, title, plot):     
     response = client.chat.completions.create(
@@ -247,16 +292,16 @@ def describe(client, model, title, plot):
         ],
         reasoning_effort="none",
     )
-    return response.choices[0].message.content.strip()
+    return fix_letters(response.choices[0].message.content.strip()) 
 
 
-def make_film(client, model, film_id, imdb_id):
+def make_film(client, model, film_id, imdb_id, years):
     data = fetch_omdb(imdb_id)
     title = RU_TITLES[imdb_id]
     return {
         "id": film_id,
         "title": title,
-        "year": int(data["Year"]),
+        "year": years[imdb_id],
         "minutes": parse_minutes(data["Runtime"]),
         "genres": translate_list(data["Genre"], GENRES),
         "countries": translate_list(data["Country"], COUNTRIES),
@@ -283,19 +328,23 @@ def validate(films):
         for field, kind in types.items():
             assert isinstance(film.get(field), kind), f"{film.get('id')}: поле {field} не {kind.__name__}"
         assert film.get("source"), f"{film['id']}: нет source"
+        for word in re.findall(r"\w+", film["title"] + " " + film["description"]):
+            mixed = re.search("[A-Za-z]", word) and re.search("[А-Яа-яЁё]", word)
+            assert not mixed, f"{film['id']}: слово «{word}» смешивает латиницу и кириллицу"
 
 
 if __name__ == "__main__":
     load_dotenv()
     client = OpenAI()                          
-    model = "gpt-6-luna"         
+    model = "gpt-6-luna"
+    years = fetch_wikidata_years(IMDB_IDS + KZ_IMDB_IDS)         
     films = []
 
     # 1) Мировые фильмы: f-001, f-002, ...
     for number, imdb_id in enumerate(IMDB_IDS, start=1):
         film_id = f"f-{number:03d}"
         print(film_id, RU_TITLES[imdb_id])
-        films.append(make_film(client, model, film_id, imdb_id))      # ← + model
+        films.append(make_film(client, model, film_id, imdb_id, years))
 
     # 2) Пять казахстанских из примера, как есть: kz-01 ... kz-05
     example = json.loads((HERE / "films_kz_example.json").read_text(encoding="utf-8"))
@@ -305,7 +354,7 @@ if __name__ == "__main__":
     for number, imdb_id in enumerate(KZ_IMDB_IDS, start=len(example) + 1):
         film_id = f"kz-{number:02d}"
         print(film_id, RU_TITLES[imdb_id])
-        films.append(make_film(client, model, film_id, imdb_id))      # ← + model
+        films.append(make_film(client, model, film_id, imdb_id, years))
 
     validate(films)
     text = json.dumps(films, ensure_ascii=False, indent=2)
